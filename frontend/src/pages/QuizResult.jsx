@@ -30,7 +30,7 @@ const QuizResult = () => {
               recommendations: [],
             });
           }
-        } catch (e) {
+        } catch {
           if (!cancelled) setError('Failed to load quiz results');
         } finally {
           if (!cancelled) setLoading(false);

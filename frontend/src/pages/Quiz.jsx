@@ -67,7 +67,7 @@ const Quiz = () => {
     
     // Prepare answers object for API
     const answersPayload = {};
-    questions.forEach((question, idx) => {
+    questions.forEach((question) => {
       const selectedIndex = answers[question.id];
       if (selectedIndex !== undefined) {
         answersPayload[question.id] = question.options?.[selectedIndex] || '';

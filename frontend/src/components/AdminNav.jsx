@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BookOpen, LogOut, User, Home, Compass, Settings } from 'lucide-react';
+import { BookOpen, LogOut, Home, Compass, Settings } from 'lucide-react';
 
 const AdminNav = () => {
   const navigate = useNavigate();

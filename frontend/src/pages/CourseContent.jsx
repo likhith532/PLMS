@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { PlayCircle, FileText, CheckCircle, ChevronDown, ChevronUp, MessageSquare, Download } from 'lucide-react';
 import { apiFetch } from '../lib/api';
@@ -11,12 +11,9 @@ const CourseContent = () => {
   const [enrollment, setEnrollment] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [videoProgress, setVideoProgress] = useState(0);
-  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const [playerReady, setPlayerReady] = useState(false);
   const [completedLessons, setCompletedLessons] = useState(new Set());
   const playerRef = useRef(null);
-  const intervalRef = useRef(null);
 
   // Initialize completed lessons from enrollment
   useEffect(() => {
@@ -123,7 +120,7 @@ const CourseContent = () => {
     }
   }, [course, activeLesson]);
 
-    // Load YouTube IFrame API
+  // Load YouTube IFrame API
   useEffect(() => {
     if (!window.YT) {
       const tag = document.createElement('script');
@@ -163,16 +160,8 @@ const CourseContent = () => {
         enablejsapi: 1
       },
       events: {
-        onReady: (event) => {
-          setIsVideoPlaying(true);
-        },
-        onStateChange: (event) => {
-          if (event.data === window.YT.PlayerState.PLAYING) {
-            setIsVideoPlaying(true);
-          } else {
-            setIsVideoPlaying(false);
-          }
-        }
+        onReady: () => {},
+        onStateChange: () => {}
       }
     });
 
@@ -181,33 +170,9 @@ const CourseContent = () => {
         playerRef.current.destroy();
       }
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeLesson, playerReady]);
 
-  // Track video progress for display only (no auto-completion)
-  useEffect(() => {
-    if (!isVideoPlaying || !playerRef.current) return;
-
-    const interval = setInterval(() => {
-      try {
-        const player = playerRef.current;
-        if (player.getCurrentTime && player.getDuration) {
-          const currentTime = player.getCurrentTime();
-          const duration = player.getDuration();
-          
-          if (duration > 0) {
-            const progress = Math.round((currentTime / duration) * 100);
-            setVideoProgress(progress);
-          }
-        }
-      } catch (err) {
-        console.error('Progress tracking failed:', err);
-      }
-    }, 1000);
-
-    intervalRef.current = interval;
-
-    return () => clearInterval(interval);
-  }, [isVideoPlaying]);
 
   const completedKeys = useMemo(() => new Set(enrollment?.completedLessonKeys || []), [enrollment]);
   const progressPercent = Math.min(100, Math.max(0, enrollment?.progressPercent ?? 0));

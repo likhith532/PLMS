@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingUp, Award, Target } from 'lucide-react';
+import { TrendingUp, Award } from 'lucide-react';
 
 const ProgressChart = ({ stats }) => {
   // Use actual stats from backend or fallback to defaults
